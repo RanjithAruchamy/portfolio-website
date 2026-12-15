@@ -1,0 +1,9 @@
+# Copy this file to worker/.dev.vars for local testing (`npm run dev`).
+# Do NOT commit worker/.dev.vars.
+
+GEMINI_API_KEY=""
+GROQ_API_KEY=""
+OPENROUTER_API_KEY=""
+RESEND_API_KEY=""
+CONTACT_RECIPIENT_EMAIL="ranjith191098@gmail.com"
+DEV_MODE="true"
