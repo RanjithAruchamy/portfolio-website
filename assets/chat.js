@@ -5,7 +5,7 @@
 (() => {
   if (window.RanjithAssistant) return;
 
-  const DEFAULT_PROD_API_BASE = 'https://ranjith-portfolio-assistant.workers.dev';
+  const DEFAULT_PROD_API_BASE = 'https://ranjith-portfolio-assistant.ranjitharuchamy.workers.dev';
   const MAX_INPUT_CHARS = 2500;
   const MAX_SESSION_TURNS = 20;
 
