@@ -6,6 +6,7 @@
  *   - POST /api/lead  -> recruiter contact capture (implemented in Milestone 9)
  */
 
+import { createGuardrailSseStream, screenUserInput } from './guardrails.ts';
 import { streamChatWithFailover } from './providers.ts';
 import { buildSystemPrompt } from './prompt.ts';
 import {
@@ -106,6 +107,21 @@ export async function handleRequest(
     const validation = validateChatPayload(rawBody, config);
     if (!validation.ok) {
       return jsonWithCors({ error: 'VALIDATION_ERROR', message: validation.error }, 400, corsHeaders);
+    }
+
+    const latestUserMessage = validation.messages[validation.messages.length - 1].content;
+    const screen = screenUserInput(latestUserMessage);
+    if (screen.blocked && screen.cannedReply) {
+      return new Response(createGuardrailSseStream(screen.cannedReply), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+          'X-RateLimit-Remaining': String(rate.remaining),
+          ...corsHeaders,
+        },
+      });
     }
 
     try {
