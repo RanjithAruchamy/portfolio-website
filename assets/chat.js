@@ -170,6 +170,7 @@
     </div>
 
     <div class="ra-chat-messages" id="ra-chat-messages" aria-live="polite" aria-atomic="false"></div>
+    <div id="ra-sr-status" class="ra-sr-only" aria-live="polite"></div>
 
     <form class="ra-chat-composer" id="ra-chat-form">
       <div class="ra-input-row">
@@ -204,6 +205,15 @@
   const sessionCounterEl = drawer.querySelector('#ra-session-counter');
   const charCounterEl = drawer.querySelector('#ra-char-counter');
   const subtitleEl = drawer.querySelector('#ra-chat-subtitle');
+  const srStatusEl = drawer.querySelector('#ra-sr-status');
+
+  function announceStatus(msg) {
+    if (!srStatusEl) return;
+    srStatusEl.textContent = '';
+    requestAnimationFrame(() => {
+      srStatusEl.textContent = msg;
+    });
+  }
 
   function scrollToBottom() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -216,9 +226,23 @@
     sendBtn.disabled = state.isStreaming || limitReached || !inputEl.value.trim();
   }
 
-  function appendFallbackCard(bubbleEl) {
+  function appendFallbackCard(bubbleEl, retryOptions) {
     const card = document.createElement('div');
     card.className = 'ra-fallback-card';
+
+    if (retryOptions && retryOptions.promptText) {
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'ra-retry-btn';
+      retryBtn.textContent = 'Retry';
+      retryBtn.addEventListener('click', () => {
+        if (state.isStreaming) return;
+        if (retryOptions.userWrapper) retryOptions.userWrapper.remove();
+        if (retryOptions.assistantWrapper) retryOptions.assistantWrapper.remove();
+        sendUserMessage(retryOptions.promptText);
+      });
+      card.appendChild(retryBtn);
+    }
 
     const links = [
       { label: 'Download Resume', href: CONTACT.resumeUrl, external: true },
@@ -310,23 +334,27 @@
 
     removeChips();
     state.userTurns += 1;
-    state.messages.push({ role: 'user', content: text });
-    addMessageNode('user', text);
+    const requestMessages = [...state.messages, { role: 'user', content: text }];
+    const userNode = addMessageNode('user', text);
 
     inputEl.value = '';
     inputEl.style.height = 'auto';
     state.isStreaming = true;
     updateCounters();
+    announceStatus('Sending message to assistant');
 
     const { wrapper, bubble } = addMessageNode('assistant', '', { typing: true });
     let accumulated = '';
     let providerMeta = '';
+    const controller = new AbortController();
+    const requestTimeout = setTimeout(() => controller.abort('CLIENT_TIMEOUT'), 25000);
 
     try {
       const response = await fetch(`${resolveApiBase()}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: state.messages }),
+        body: JSON.stringify({ messages: requestMessages }),
+        signal: controller.signal,
       });
 
       if (!response.ok || !response.body) {
@@ -338,8 +366,14 @@
         } catch {
           // ignore parse failure
         }
+        state.userTurns = Math.max(0, state.userTurns - 1);
         renderMarkdownSafe(bubble, errMessage);
-        appendFallbackCard(bubble);
+        appendFallbackCard(bubble, {
+          promptText: text,
+          userWrapper: userNode.wrapper,
+          assistantWrapper: wrapper,
+        });
+        announceStatus(errMessage);
         return;
       }
 
@@ -351,6 +385,7 @@
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        clearTimeout(requestTimeout);
         sseBuffer += decoder.decode(value, { stream: true });
 
         let nlIdx;
@@ -394,27 +429,41 @@
       }
 
       if (!accumulated.trim()) {
+        state.userTurns = Math.max(0, state.userTurns - 1);
         renderMarkdownSafe(
           bubble,
           'No response was received. Please try again or reach out to Ranjith directly below.'
         );
-        appendFallbackCard(bubble);
+        appendFallbackCard(bubble, {
+          promptText: text,
+          userWrapper: userNode.wrapper,
+          assistantWrapper: wrapper,
+        });
+        announceStatus('No response received from assistant');
       } else {
-        state.messages.push({ role: 'assistant', content: accumulated });
+        state.messages = [...requestMessages, { role: 'assistant', content: accumulated }];
         if (providerMeta) {
           const metaEl = document.createElement('div');
           metaEl.className = 'ra-msg-meta';
           metaEl.textContent = providerMeta;
           wrapper.appendChild(metaEl);
         }
+        announceStatus('Assistant replied');
       }
     } catch {
+      state.userTurns = Math.max(0, state.userTurns - 1);
       renderMarkdownSafe(
         bubble,
         'Unable to reach the assistant right now. You can contact Ranjith directly using the links below:'
       );
-      appendFallbackCard(bubble);
+      appendFallbackCard(bubble, {
+        promptText: text,
+        userWrapper: userNode.wrapper,
+        assistantWrapper: wrapper,
+      });
+      announceStatus('Unable to reach assistant');
     } finally {
+      clearTimeout(requestTimeout);
       state.isStreaming = false;
       if (state.userTurns >= MAX_SESSION_TURNS) {
         addMessageNode(
@@ -451,10 +500,19 @@
     URL.revokeObjectURL(url);
   }
 
+  function getFocusableInDrawer() {
+    return [...drawer.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled])')].filter(
+      (el) => el.offsetParent !== null
+    );
+  }
+
   function openDrawer() {
     state.isOpen = true;
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
+    if (window.innerWidth <= 640) {
+      document.body.style.overflow = 'hidden';
+    }
     const launcher = document.getElementById('ra-chat-launcher');
     if (launcher) launcher.setAttribute('aria-expanded', 'true');
     setTimeout(() => inputEl.focus(), 80);
@@ -464,6 +522,7 @@
     state.isOpen = false;
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
     const launcher = document.getElementById('ra-chat-launcher');
     if (launcher) {
       launcher.setAttribute('aria-expanded', 'false');
@@ -508,8 +567,23 @@
   exportBtn.addEventListener('click', downloadTranscript);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.isOpen) {
+    if (!state.isOpen) return;
+    if (e.key === 'Escape') {
       closeDrawer();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = getFocusableInDrawer();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 

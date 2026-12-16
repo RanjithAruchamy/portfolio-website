@@ -119,4 +119,16 @@
     );
     ioMetrics.observe(metricsSection);
   }
+
+  // ── 4. Keyboard Accessibility for Clickable Proof/Review Cards ──
+  document.querySelectorAll('.award-thumb, .year-card, .quote-card').forEach((card) => {
+    if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+    if (!card.hasAttribute('role')) card.setAttribute('role', 'button');
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+  });
 })();

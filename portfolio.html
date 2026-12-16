@@ -1438,7 +1438,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/animations.css" />
+  <link rel="stylesheet" href="assets/animations.css?v=m8" />
 </head>
 <body>
 
@@ -2358,22 +2358,30 @@
   hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
   function closeMobile() { mobileMenu.classList.remove('open'); }
 
-  // Image modal
+  // Image modal with focus restoration
   const imgModal = document.getElementById('imgModal');
   const imgModalSrc = document.getElementById('imgModalSrc');
   const imgModalCaption = document.getElementById('imgModalCaption');
+  let lastModalTrigger = null;
   function openImgModal(src, caption) {
+    lastModalTrigger = document.activeElement;
     imgModalSrc.src = src;
     imgModalSrc.alt = caption || '';
     imgModalCaption.textContent = caption || '';
     imgModal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    const closeBtnEl = imgModal.querySelector('.img-modal-close');
+    if (closeBtnEl) closeBtnEl.focus();
   }
   function closeImgModal(e) {
     if (e && e.target.tagName === 'IMG') return;
     imgModal.classList.remove('open');
     imgModalSrc.src = '';
     document.body.style.overflow = '';
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+      lastModalTrigger.focus();
+      lastModalTrigger = null;
+    }
   }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeImgModal();
@@ -2585,11 +2593,11 @@
           const link = document.createElement('link');
           link.id = 'ra-chat-css';
           link.rel = 'stylesheet';
-          link.href = 'assets/chat.css';
+          link.href = 'assets/chat.css?v=m8';
           document.head.appendChild(link);
         }
         const script = document.createElement('script');
-        script.src = 'assets/chat.js';
+        script.src = 'assets/chat.js?v=m8';
         script.defer = true;
         script.onload = () => resolve();
         script.onerror = (err) => {
@@ -2610,7 +2618,14 @@
       }
       loadChatAssets()
         .then(() => window.RanjithAssistant && window.RanjithAssistant.open())
-        .catch(() => {});
+        .catch(() => {
+          if (bubble && bubbleTrigger) {
+            bubbleTrigger.innerHTML =
+              '<span class="ra-welcome-tag">Assistant Offline</span>Unable to load chat widget right now. Reach Ranjith via <a href="mailto:ranjith191098@gmail.com" style="color:var(--accent);">email</a>, <a href="https://www.linkedin.com/in/ranjith-aruchamy/" target="_blank" rel="noopener" style="color:var(--accent);">LinkedIn</a>, or <a href="resume.pdf" target="_blank" rel="noopener" style="color:var(--accent);">Resume PDF</a>.';
+            bubble.hidden = false;
+            requestAnimationFrame(() => bubble.classList.add('visible'));
+          }
+        });
     }
 
     launcher.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
@@ -2670,6 +2685,6 @@
     }
   })();
 </script>
-<script src="assets/animations.js" defer></script>
+<script src="assets/animations.js?v=m8" defer></script>
 </body>
 </html>
