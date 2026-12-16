@@ -1,0 +1,227 @@
+/* ── PAGE-WIDE ANIMATIONS, MICRO-INTERACTIONS & LIGHT/DARK THEME ── */
+
+/* Optional Light Theme (toggled via navbar button, Dark remains default) */
+:root[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-2: #f1f5f9;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-hover: rgba(15, 23, 42, 0.2);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-dim: rgba(37, 99, 235, 0.1);
+  --accent-glow: rgba(37, 99, 235, 0.05);
+  --green: #059669;
+  --green-dim: rgba(5, 150, 105, 0.1);
+}
+
+:root[data-theme="light"] nav {
+  background: rgba(248, 250, 252, 0.88);
+}
+
+:root[data-theme="light"] .mobile-menu {
+  background: rgba(248, 250, 252, 0.98);
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+:root[data-theme="light"] .btn-outline:hover {
+  border-color: rgba(15, 23, 42, 0.35);
+}
+
+:root[data-theme="light"] .ra-intro-morph,
+:root[data-theme="light"] .ra-welcome-bubble,
+:root[data-theme="light"] .ra-launcher {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(37, 99, 235, 0.14);
+}
+
+:root[data-theme="light"] .ra-welcome-bubble::after {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .ra-chat-drawer {
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(37, 99, 235, 0.12);
+}
+
+:root[data-theme="light"] .ra-icon-btn:hover,
+:root[data-theme="light"] .ra-welcome-close:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* Navbar theme toggle */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* Experience grid responsive fix */
+.experience-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.company-continuity-note {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent-glow);
+  border: 1px solid rgba(79, 142, 247, 0.22);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.company-continuity-note strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .experience-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hero staggered entrance */
+.hero-inner > * {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: raHeroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-inner > *:nth-child(1) { animation-delay: 0.06s; }
+.hero-inner > *:nth-child(2) { animation-delay: 0.14s; }
+.hero-inner > *:nth-child(3) { animation-delay: 0.22s; }
+.hero-inner > *:nth-child(4) { animation-delay: 0.28s; }
+.hero-inner > *:nth-child(5) { animation-delay: 0.34s; }
+.hero-inner > *:nth-child(6) { animation-delay: 0.42s; }
+.hero-inner > *:nth-child(7) { animation-delay: 0.50s; }
+
+/* Card micro-interactions & staggered grid reveals */
+.tech-badge {
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.tech-badge:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--text-primary);
+  box-shadow: 0 6px 16px rgba(79, 142, 247, 0.14);
+}
+
+.skill-tag {
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+.skill-tag:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+
+.project-card,
+.skill-card,
+.ai-card,
+.metric-card,
+.award-card,
+.testimonial-card,
+.leadership-card,
+.performance-card,
+.year-card {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.project-card:hover,
+.skill-card:hover,
+.ai-card:hover,
+.metric-card:hover,
+.award-card:hover,
+.testimonial-card:hover,
+.leadership-card:hover,
+.performance-card:hover {
+  border-color: rgba(79, 142, 247, 0.34);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.ra-stagger-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+  transition-delay: calc(var(--stagger, 0) * 55ms);
+}
+
+.fade-in.visible .ra-stagger-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Active timeline pulse */
+.timeline-item:first-child .timeline-dot {
+  box-shadow: 0 0 0 4px var(--accent-dim);
+  animation: raTimelinePulse 2.6s ease-in-out infinite;
+}
+
+@keyframes raHeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes raTimelinePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(79, 142, 247, 0.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-inner > *,
+  .ra-stagger-item,
+  .timeline-item:first-child .timeline-dot {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
