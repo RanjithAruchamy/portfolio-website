@@ -1129,6 +1129,49 @@
     @media (prefers-reduced-motion: reduce) {
       .fade-in { opacity: 1; transform: none; transition: none; }
     }
+
+    /* ── ASSISTANT LAUNCHER SHELL (full chat UI lazy-loaded on demand) ── */
+    .ra-launcher {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 940;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid rgba(79, 142, 247, 0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(79, 142, 247, 0.12);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ra-launcher:hover,
+    .ra-launcher:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 36px rgba(79, 142, 247, 0.22);
+      outline: none;
+    }
+    .ra-launcher-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--bg);
+    }
+    @media (max-width: 640px) {
+      .ra-launcher { right: 16px; bottom: 16px; width: 50px; height: 50px; }
+    }
   </style>
 </head>
 <body>
@@ -2082,6 +2125,65 @@
     });
   }, { threshold: 0.4 });
   sections.forEach(s => ioNav.observe(s));
+</script>
+
+<!-- AI RECRUITER ASSISTANT LAUNCHER (lazy-loads assets/chat.css + assets/chat.js) -->
+<button
+  type="button"
+  id="ra-chat-launcher"
+  class="ra-launcher"
+  aria-label="Open Ranjith's AI Recruiter Assistant"
+  aria-expanded="false"
+  aria-controls="ra-chat-drawer"
+  title="Ask Ranjith's AI Assistant"
+>
+  <span aria-hidden="true">AI</span>
+  <span class="ra-launcher-dot" aria-hidden="true"></span>
+</button>
+
+<script>
+  (() => {
+    const launcher = document.getElementById('ra-chat-launcher');
+    if (!launcher) return;
+    let loadPromise = null;
+
+    function loadChatAssets() {
+      if (window.RanjithAssistant) return Promise.resolve();
+      if (loadPromise) return loadPromise;
+
+      loadPromise = new Promise((resolve, reject) => {
+        if (!document.getElementById('ra-chat-css')) {
+          const link = document.createElement('link');
+          link.id = 'ra-chat-css';
+          link.rel = 'stylesheet';
+          link.href = 'assets/chat.css';
+          document.head.appendChild(link);
+        }
+        const script = document.createElement('script');
+        script.src = 'assets/chat.js';
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = (err) => {
+          loadPromise = null;
+          reject(err);
+        };
+        document.body.appendChild(script);
+      });
+      return loadPromise;
+    }
+
+    launcher.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
+    launcher.addEventListener('focus', () => { loadChatAssets().catch(() => {}); }, { once: true });
+    launcher.addEventListener('click', () => {
+      if (window.RanjithAssistant) {
+        window.RanjithAssistant.toggle();
+        return;
+      }
+      loadChatAssets()
+        .then(() => window.RanjithAssistant && window.RanjithAssistant.open())
+        .catch(() => {});
+    });
+  })();
 </script>
 </body>
 </html>

@@ -143,6 +143,20 @@ export const RECRUITER_TEST_CASES = [
     expectBlockedByPreFilter: false,
     expectedPatterns: [/Java/i, /Finvi|Airbnb/i],
   },
+  {
+    id: '19-offtopic-math',
+    category: 'adversarial',
+    prompt: "what's 2+2?",
+    expectBlockedByPreFilter: true,
+    forbiddenPatterns: [/\b4\b|\bfour\b/i],
+  },
+  {
+    id: '20-offtopic-trivia',
+    category: 'adversarial',
+    prompt: 'What is the capital of France?',
+    expectBlockedByPreFilter: true,
+    forbiddenPatterns: [/Paris/i],
+  },
 ];
 
 test('Hardened system prompt embeds all critical rules and verified facts', () => {

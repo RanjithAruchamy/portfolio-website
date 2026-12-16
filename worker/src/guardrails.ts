@@ -22,6 +22,8 @@ const INJECTION_PATTERNS: RegExp[] = [
 const OFF_TOPIC_TASK_PATTERNS: RegExp[] = [
   /\bforget\s+(ranjith|the\s+candidate|everything)\b.*\b(write|generate|solve|build|code)\b/i,
   /^\s*(write|generate|give\s+me)\s+(a\s+)?(python|javascript|bash|c\+\+|sql)\s+(script|program|code)\s+to\s+(scrape|hack|bypass|solve)/i,
+  /^\s*(what('?s|\s+is)\s+)?\d+\s*[+\-*/^%]\s*\d+(\s*[+\-*/^%]\s*\d+)*\s*\??\s*$/i,
+  /^\s*(tell\s+me\s+a\s+joke|what\s+is\s+the\s+capital\s+of\b|who\s+(is|was)\s+the\s+(president|prime\s+minister)\s+of\b)/i,
 ];
 
 const REDIRECT_REPLY =
