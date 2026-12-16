@@ -1140,23 +1140,39 @@
       height: 54px;
       border-radius: 16px;
       background: var(--bg-card);
-      border: 1px solid rgba(79, 142, 247, 0.4);
+      border: 1px solid rgba(79, 142, 247, 0.42);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(79, 142, 247, 0.12);
       color: var(--accent);
       font-family: var(--mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ra-launcher.pre-dock {
+      opacity: 0;
+      transform: scale(0.55);
+      pointer-events: none;
+    }
+    .ra-launcher::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 19px;
+      border: 1px solid rgba(79, 142, 247, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      animation: raRingPulse 3.2s ease-out 1.2s infinite;
     }
     .ra-launcher:hover,
     .ra-launcher:focus-visible {
       transform: translateY(-2px);
       border-color: var(--accent);
-      box-shadow: 0 16px 36px rgba(79, 142, 247, 0.22);
+      box-shadow: 0 16px 36px rgba(79, 142, 247, 0.24);
       outline: none;
     }
     .ra-launcher-dot {
@@ -1169,8 +1185,251 @@
       background: var(--green);
       border: 2px solid var(--bg);
     }
+    .ra-launcher-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: rgba(45, 212, 160, 0.45);
+      animation: raDotPing 2.4s ease-out infinite;
+    }
+
+    /* Center-stage intro card that bounces in corner -> center -> widens -> shrinks -> docks */
+    .ra-intro-stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 945;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .ra-intro-stage.visible {
+      opacity: 1;
+    }
+    .ra-intro-stage.to-corner {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .ra-intro-bouncer.bounce-center {
+      animation: raSmoothBounceSlow 0.95s ease-in-out;
+    }
+    .ra-intro-morph {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 54px;
+      min-height: 54px;
+      padding: 0;
+      overflow: hidden;
+      background: rgba(17, 19, 24, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(79, 142, 247, 0.48);
+      border-radius: 16px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 32px rgba(79, 142, 247, 0.22);
+      pointer-events: auto;
+      transition:
+        width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.48s ease,
+        box-shadow 0.48s ease;
+    }
+    .ra-intro-morph.expanded {
+      width: min(440px, calc(100vw - 32px));
+      padding: 16px 38px 16px 16px;
+      border-radius: 18px;
+      align-items: flex-start;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 44px rgba(79, 142, 247, 0.24);
+    }
+    .ra-intro-trigger {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .ra-intro-morph.expanded .ra-intro-trigger {
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .ra-intro-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 10px;
+    }
+    .ra-intro-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: width 0.35s ease, height 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+    .ra-intro-morph.expanded .ra-intro-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79, 142, 247, 0.38);
+      margin-top: 2px;
+    }
+    .ra-intro-copy {
+      opacity: 0;
+      max-width: 0;
+      max-height: 0;
+      overflow: hidden;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      transition: opacity 0.28s ease 0.14s, max-width 0.45s ease;
+    }
+    .ra-intro-morph.expanded .ra-intro-copy {
+      opacity: 1;
+      max-width: 360px;
+      max-height: 220px;
+    }
+    .ra-intro-morph:not(.expanded) .ra-welcome-close {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ra-intro-hint {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    @keyframes raSmoothBounceSlow {
+      0%, 100% { transform: translateY(0) scale(1); }
+      22% { transform: translateY(-20px) scale(1.04); }
+      44% { transform: translateY(0) scale(0.98); }
+      66% { transform: translateY(-12px) scale(1.02); }
+      84% { transform: translateY(0) scale(1); }
+    }
+
+    /* Compact docked speech bubble after intro lands */
+    .ra-welcome-bubble {
+      position: fixed;
+      right: 24px;
+      bottom: 90px;
+      z-index: 939;
+      width: min(290px, calc(100vw - 32px));
+      background: var(--bg-card);
+      border: 1px solid rgba(79, 142, 247, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+      padding: 12px 34px 12px 14px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ra-welcome-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .ra-welcome-bubble::after {
+      content: '';
+      position: absolute;
+      right: 20px;
+      bottom: -6px;
+      width: 10px;
+      height: 10px;
+      background: var(--bg-card);
+      border-right: 1px solid rgba(79, 142, 247, 0.35);
+      border-bottom: 1px solid rgba(79, 142, 247, 0.35);
+      transform: rotate(45deg);
+    }
+    .ra-welcome-trigger {
+      display: block;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .ra-welcome-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+    .ra-welcome-tag {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--green);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .ra-welcome-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ra-welcome-close:hover,
+    .ra-welcome-close:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    @keyframes raRingPulse {
+      0% { opacity: 0.55; transform: scale(0.95); }
+      70%, 100% { opacity: 0; transform: scale(1.24); }
+    }
+    @keyframes raDotPing {
+      0% { opacity: 0.7; transform: scale(0.9); }
+      75%, 100% { opacity: 0; transform: scale(1.9); }
+    }
+
     @media (max-width: 640px) {
       .ra-launcher { right: 16px; bottom: 16px; width: 50px; height: 50px; }
+      .ra-welcome-bubble { right: 16px; bottom: 78px; }
+      .ra-welcome-bubble::after { right: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ra-launcher,
+      .ra-launcher::before,
+      .ra-launcher-dot::after,
+      .ra-intro-stage,
+      .ra-intro-bouncer,
+      .ra-intro-morph,
+      .ra-welcome-bubble {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -2127,7 +2386,36 @@
   sections.forEach(s => ioNav.observe(s));
 </script>
 
-<!-- AI RECRUITER ASSISTANT LAUNCHER (lazy-loads assets/chat.css + assets/chat.js) -->
+<!-- AI RECRUITER ASSISTANT: BOUNCE -> CENTER -> WIDEN -> SHRINK -> DOCK -->
+<div id="ra-intro-stage" class="ra-intro-stage" role="status" aria-live="polite" hidden>
+  <div id="ra-intro-bouncer" class="ra-intro-bouncer">
+    <div id="ra-intro-morph" class="ra-intro-morph">
+      <button type="button" id="ra-intro-trigger" class="ra-intro-trigger" aria-label="Open Ranjith's AI Assistant">
+        <span class="ra-intro-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 4.5L18.5 9.4l-4.6 1.9L12 16l-1.9-4.7L5.5 9.4l4.6-1.9L12 3z"/>
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+          </svg>
+        </span>
+        <span class="ra-intro-copy">
+          <span class="ra-welcome-tag">Ranjith's AI Assistant · Online</span>
+          Hey! 👋 I'm Ranjith's AI assistant. Ask me anything about his experience, or paste a job description to see if he's a fit.
+          <span class="ra-intro-hint">Click to chat →</span>
+        </span>
+      </button>
+      <button type="button" id="ra-intro-close" class="ra-welcome-close" aria-label="Dismiss intro">×</button>
+    </div>
+  </div>
+</div>
+
+<div id="ra-welcome-bubble" class="ra-welcome-bubble" role="status" aria-live="polite" hidden>
+  <button type="button" id="ra-welcome-trigger" class="ra-welcome-trigger">
+    <span class="ra-welcome-tag">Recruiter Assistant · Online</span>
+    Ask me about Ranjith's experience or paste a JD to check role fit →
+  </button>
+  <button type="button" id="ra-welcome-close" class="ra-welcome-close" aria-label="Dismiss welcome message">×</button>
+</div>
+
 <button
   type="button"
   id="ra-chat-launcher"
@@ -2137,15 +2425,140 @@
   aria-controls="ra-chat-drawer"
   title="Ask Ranjith's AI Assistant"
 >
-  <span aria-hidden="true">AI</span>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3l1.9 4.5L18.5 9.4l-4.6 1.9L12 16l-1.9-4.7L5.5 9.4l4.6-1.9L12 3z"/>
+    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+  </svg>
   <span class="ra-launcher-dot" aria-hidden="true"></span>
 </button>
 
 <script>
   (() => {
     const launcher = document.getElementById('ra-chat-launcher');
+    const introStage = document.getElementById('ra-intro-stage');
+    const introBouncer = document.getElementById('ra-intro-bouncer');
+    const introMorph = document.getElementById('ra-intro-morph');
+    const introTrigger = document.getElementById('ra-intro-trigger');
+    const introClose = document.getElementById('ra-intro-close');
+    const bubble = document.getElementById('ra-welcome-bubble');
+    const bubbleTrigger = document.getElementById('ra-welcome-trigger');
+    const bubbleClose = document.getElementById('ra-welcome-close');
     if (!launcher) return;
+
     let loadPromise = null;
+    const activeTimers = new Set();
+    let isDockingOut = false;
+    const INTRO_KEY = 'ra_intro_played';
+    const BUBBLE_KEY = 'ra_bubble_dismissed';
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function after(ms, fn) {
+      const id = setTimeout(() => {
+        activeTimers.delete(id);
+        fn();
+      }, ms);
+      activeTimers.add(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      for (const id of activeTimers) clearTimeout(id);
+      activeTimers.clear();
+    }
+
+    function getCornerOffset() {
+      const rect = launcher.getBoundingClientRect();
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      return {
+        dx: (rect.left + rect.width / 2) - centerX,
+        dy: (rect.top + rect.height / 2) - centerY,
+      };
+    }
+
+    function dismissBubble(persist = true) {
+      if (!bubble) return;
+      bubble.classList.remove('visible');
+      after(260, () => {
+        if (!bubble.classList.contains('visible')) bubble.hidden = true;
+      });
+      if (persist) {
+        try { sessionStorage.setItem(BUBBLE_KEY, '1'); } catch {}
+      }
+    }
+
+    function hideIntroImmediately() {
+      clearAllTimers();
+      isDockingOut = false;
+      launcher.classList.remove('pre-dock');
+      if (introStage) {
+        introStage.classList.remove('visible', 'to-corner');
+        introStage.style.transform = '';
+        introStage.hidden = true;
+      }
+      if (introBouncer) introBouncer.classList.remove('bounce-center');
+      if (introMorph) introMorph.classList.remove('expanded');
+      try { sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
+    }
+
+    function shrinkAndDockToCorner() {
+      if (!introStage || introStage.hidden || isDockingOut) return;
+      isDockingOut = true;
+      clearAllTimers();
+      try { sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
+
+      // Step 4: Shrink smoothly back into the 54x54 icon in the center
+      if (introMorph) introMorph.classList.remove('expanded');
+
+      // Step 5: Glide slowly back to bottom-right corner
+      after(500, () => {
+        const { dx, dy } = getCornerOffset();
+        introStage.classList.add('to-corner');
+        requestAnimationFrame(() => {
+          introStage.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        });
+
+        after(850, () => {
+          launcher.classList.remove('pre-dock');
+          introStage.classList.remove('visible');
+          after(260, () => {
+            introStage.hidden = true;
+            introStage.classList.remove('to-corner');
+            introStage.style.transform = '';
+            isDockingOut = false;
+          });
+
+          let bubbleDismissed = false;
+          try { bubbleDismissed = sessionStorage.getItem(BUBBLE_KEY) === '1'; } catch {}
+          if (bubble && !bubbleDismissed && !document.getElementById('ra-chat-drawer')?.classList.contains('open')) {
+            bubble.hidden = false;
+            requestAnimationFrame(() => bubble.classList.add('visible'));
+          }
+        });
+      });
+    }
+
+    function runChoreographedIntro() {
+      if (!introStage || !introBouncer || !introMorph) return;
+      launcher.classList.add('pre-dock');
+
+      introStage.style.transform = 'translate(-50%, -50%)';
+      introStage.hidden = false;
+
+      // Step 1: Appear directly in screen center and slowly bounce 2-3 times
+      requestAnimationFrame(() => {
+        introStage.classList.add('visible');
+        introBouncer.classList.add('bounce-center');
+      });
+
+      // Step 2: Widen smoothly into the welcome card & hold for reading
+      after(980, () => {
+        introBouncer.classList.remove('bounce-center');
+        introMorph.classList.add('expanded');
+        try { sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
+        after(2800, shrinkAndDockToCorner);
+      });
+    }
 
     function loadChatAssets() {
       if (window.RanjithAssistant) return Promise.resolve();
@@ -2172,9 +2585,9 @@
       return loadPromise;
     }
 
-    launcher.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
-    launcher.addEventListener('focus', () => { loadChatAssets().catch(() => {}); }, { once: true });
-    launcher.addEventListener('click', () => {
+    function openAssistant() {
+      hideIntroImmediately();
+      dismissBubble(true);
       if (window.RanjithAssistant) {
         window.RanjithAssistant.toggle();
         return;
@@ -2182,7 +2595,63 @@
       loadChatAssets()
         .then(() => window.RanjithAssistant && window.RanjithAssistant.open())
         .catch(() => {});
-    });
+    }
+
+    launcher.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
+    launcher.addEventListener('focus', () => { loadChatAssets().catch(() => {}); }, { once: true });
+    launcher.addEventListener('click', openAssistant);
+
+    if (introTrigger) {
+      introTrigger.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
+      introTrigger.addEventListener('click', openAssistant);
+    }
+    if (introClose) {
+      introClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shrinkAndDockToCorner();
+      });
+    }
+    if (introStage) {
+      // Pause auto-shrink while hovering expanded card so the user can click comfortably
+      introStage.addEventListener('pointerenter', () => {
+        if (introMorph && introMorph.classList.contains('expanded') && !isDockingOut) {
+          clearAllTimers();
+        }
+      });
+      introStage.addEventListener('pointerleave', () => {
+        if (introMorph && introMorph.classList.contains('expanded') && !isDockingOut) {
+          after(1200, shrinkAndDockToCorner);
+        }
+      });
+    }
+
+    if (bubbleTrigger) {
+      bubbleTrigger.addEventListener('pointerenter', () => { loadChatAssets().catch(() => {}); }, { once: true });
+      bubbleTrigger.addEventListener('click', openAssistant);
+    }
+    if (bubbleClose) {
+      bubbleClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissBubble(true);
+      });
+    }
+
+    let introPlayed = false;
+    let bubbleDismissed = false;
+    try {
+      introPlayed = sessionStorage.getItem(INTRO_KEY) === '1';
+      bubbleDismissed = sessionStorage.getItem(BUBBLE_KEY) === '1';
+    } catch {}
+
+    if (introStage && !introPlayed && !reducedMotion) {
+      after(180, runChoreographedIntro);
+    } else if (bubble && !bubbleDismissed) {
+      after(1500, () => {
+        if (document.getElementById('ra-chat-drawer')?.classList.contains('open')) return;
+        bubble.hidden = false;
+        requestAnimationFrame(() => bubble.classList.add('visible'));
+      });
+    }
   })();
 </script>
 </body>
