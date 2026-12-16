@@ -1,0 +1,18 @@
+{
+  "name": "portfolio-recruiter-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test:proxy": "node --experimental-strip-types --test test/proxy.test.mjs test/lead.test.mjs",
+    "test:guardrails": "node --experimental-strip-types --test test/guardrails.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^3.100.0"
+  }
+}
