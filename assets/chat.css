@@ -127,33 +127,35 @@
 .ra-quick-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.015);
-  overflow-x: auto;
   flex-shrink: 0;
-  scrollbar-width: none;
-}
-.ra-quick-strip::-webkit-scrollbar {
-  display: none;
 }
 
 .ra-quick-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-card-2);
   color: var(--text-secondary);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.ra-quick-pill--cta {
+  border-color: rgba(45, 212, 160, 0.35);
+  color: var(--green);
 }
 
 .ra-quick-pill:hover,
@@ -363,6 +365,146 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Inline Recruiter Lead Capture Panel */
+.ra-quick-pill.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-dim);
+}
+
+.ra-chat-messages[hidden],
+.ra-chat-composer[hidden],
+.ra-lead-panel[hidden] {
+  display: none !important;
+}
+
+.ra-lead-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ra-lead-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ra-lead-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ra-lead-back {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.ra-lead-back:hover,
+.ra-lead-back:focus-visible {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.ra-lead-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.ra-lead-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ra-lead-field label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.ra-lead-field input,
+.ra-lead-field textarea {
+  width: 100%;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.ra-lead-field input:focus,
+.ra-lead-field textarea:focus {
+  border-color: var(--accent);
+}
+
+.ra-lead-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.ra-lead-submit {
+  margin-top: 4px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.ra-lead-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ra-lead-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ra-lead-status {
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.ra-lead-status.ok {
+  background: var(--green-dim);
+  border: 1px solid rgba(45, 212, 160, 0.35);
+  color: var(--text-primary);
+}
+
+.ra-lead-status.err {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: var(--text-primary);
 }
 
 /* Composer */

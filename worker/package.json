@@ -7,7 +7,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test:proxy": "node --experimental-strip-types --test test/proxy.test.mjs",
+    "test:proxy": "node --experimental-strip-types --test test/proxy.test.mjs test/lead.test.mjs",
     "test:guardrails": "node --experimental-strip-types --test test/guardrails.test.mjs"
   },
   "devDependencies": {

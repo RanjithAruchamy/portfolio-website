@@ -7,6 +7,7 @@
  */
 
 import { createGuardrailSseStream, screenUserInput } from './guardrails.ts';
+import { sendLeadNotification, validateLeadPayload } from './lead.ts';
 import { streamChatWithFailover } from './providers.ts';
 import { buildSystemPrompt } from './prompt.ts';
 import {
@@ -158,9 +159,52 @@ export async function handleRequest(
   }
 
   if (request.method === 'POST' && url.pathname === '/api/lead') {
+    const clientIp = getClientIp(request);
+    const rate = await enforceRateLimit(env, config, 'lead', clientIp);
+    if (!rate.allowed) {
+      return jsonWithCors(
+        {
+          error: 'RATE_LIMITED',
+          message: 'Too many submissions right now. Please email ranjith191098@gmail.com directly.',
+          retryAfterSeconds: rate.retryAfterSeconds,
+        },
+        429,
+        corsHeaders,
+        { 'Retry-After': String(rate.retryAfterSeconds) }
+      );
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return jsonWithCors({ error: 'INVALID_JSON', message: 'Invalid JSON request body.' }, 400, corsHeaders);
+    }
+
+    const validation = validateLeadPayload(rawBody);
+    if (!validation.ok) {
+      return jsonWithCors({ error: 'VALIDATION_ERROR', message: validation.error }, 400, corsHeaders);
+    }
+
+    const sendResult = await sendLeadNotification({ env, lead: validation.lead, fetchImpl });
+    if (!sendResult.ok) {
+      return jsonWithCors(
+        {
+          error: 'LEAD_UNAVAILABLE',
+          message:
+            'Direct form delivery is temporarily unavailable. Please email ranjith191098@gmail.com or reach out on LinkedIn.',
+        },
+        503,
+        corsHeaders
+      );
+    }
+
     return jsonWithCors(
-      { error: 'NOT_IMPLEMENTED', message: 'Lead capture endpoint will be enabled in Milestone 9.' },
-      501,
+      {
+        ok: true,
+        message: "Thanks! Your details have been sent to Ranjith — he'll get back to you soon.",
+      },
+      200,
       corsHeaders
     );
   }

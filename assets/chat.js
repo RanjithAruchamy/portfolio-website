@@ -163,14 +163,46 @@
     </div>
 
     <div class="ra-quick-strip" aria-label="Quick contact actions">
-      <a class="ra-quick-pill" href="${CONTACT.resumeUrl}" target="_blank" rel="noopener">Resume PDF</a>
+      <a class="ra-quick-pill" href="${CONTACT.resumeUrl}" target="_blank" rel="noopener">Resume</a>
       <a class="ra-quick-pill" href="${CONTACT.email}">Email</a>
       <a class="ra-quick-pill" href="${CONTACT.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
       <a class="ra-quick-pill" href="${CONTACT.phone}">Call</a>
+      <button type="button" class="ra-quick-pill ra-quick-pill--cta" id="ra-lead-toggle" aria-expanded="false">Leave Contact</button>
     </div>
 
     <div class="ra-chat-messages" id="ra-chat-messages" aria-live="polite" aria-atomic="false"></div>
     <div id="ra-sr-status" class="ra-sr-only" aria-live="polite"></div>
+
+    <form class="ra-lead-panel" id="ra-lead-panel" hidden>
+      <div class="ra-lead-head">
+        <h3>Leave Your Details for Ranjith</h3>
+        <button type="button" class="ra-lead-back" id="ra-lead-back">← Back to chat</button>
+      </div>
+      <p class="ra-lead-desc">Share your contact info and role summary — Ranjith receives an instant email notification and will reply directly.</p>
+      <div class="ra-lead-field">
+        <label for="ra-lead-name">Your Name *</label>
+        <input id="ra-lead-name" name="name" type="text" required minlength="2" maxlength="100" placeholder="Sarah Chen" />
+      </div>
+      <div class="ra-lead-field">
+        <label for="ra-lead-email">Work Email *</label>
+        <input id="ra-lead-email" name="email" type="email" required maxlength="150" placeholder="sarah@company.com" />
+      </div>
+      <div class="ra-lead-field">
+        <label for="ra-lead-company">Company</label>
+        <input id="ra-lead-company" name="company" type="text" maxlength="120" placeholder="Optional" />
+      </div>
+      <div class="ra-lead-field">
+        <label for="ra-lead-role">Role / Location</label>
+        <input id="ra-lead-role" name="role" type="text" maxlength="150" placeholder="Senior Backend Engineer · Bangalore / Remote" />
+      </div>
+      <div class="ra-lead-field">
+        <label for="ra-lead-message">Message / JD Notes *</label>
+        <textarea id="ra-lead-message" name="message" rows="3" required minlength="5" maxlength="1500" placeholder="Brief note about the opening or interview timeline..."></textarea>
+      </div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="ra-lead-honeypot" aria-hidden="true" />
+      <div id="ra-lead-status" class="ra-lead-status" hidden></div>
+      <button type="submit" class="ra-lead-submit" id="ra-lead-submit">Send to Ranjith</button>
+    </form>
 
     <form class="ra-chat-composer" id="ra-chat-form">
       <div class="ra-input-row">
@@ -206,6 +238,27 @@
   const charCounterEl = drawer.querySelector('#ra-char-counter');
   const subtitleEl = drawer.querySelector('#ra-chat-subtitle');
   const srStatusEl = drawer.querySelector('#ra-sr-status');
+  const leadToggleBtn = drawer.querySelector('#ra-lead-toggle');
+  const leadPanelEl = drawer.querySelector('#ra-lead-panel');
+  const leadBackBtn = drawer.querySelector('#ra-lead-back');
+  const leadStatusEl = drawer.querySelector('#ra-lead-status');
+  const leadSubmitBtn = drawer.querySelector('#ra-lead-submit');
+
+  function toggleLeadPanel(show) {
+    const openLead = typeof show === 'boolean' ? show : leadPanelEl.hidden;
+    leadPanelEl.hidden = !openLead;
+    messagesEl.hidden = openLead;
+    formEl.hidden = openLead;
+    leadToggleBtn.classList.toggle('active', openLead);
+    leadToggleBtn.setAttribute('aria-expanded', String(openLead));
+    if (openLead) {
+      leadStatusEl.hidden = true;
+      leadPanelEl.scrollTop = 0;
+      setTimeout(() => drawer.querySelector('#ra-lead-name')?.focus(), 50);
+    } else {
+      setTimeout(() => inputEl.focus(), 50);
+    }
+  }
 
   function announceStatus(msg) {
     if (!srStatusEl) return;
@@ -565,6 +618,60 @@
     inputEl.focus();
   });
   exportBtn.addEventListener('click', downloadTranscript);
+
+  if (leadToggleBtn && leadPanelEl) {
+    leadToggleBtn.addEventListener('click', () => toggleLeadPanel());
+    leadBackBtn.addEventListener('click', () => toggleLeadPanel(false));
+
+    leadPanelEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(leadPanelEl);
+      const payload = {
+        name: String(formData.get('name') || ''),
+        email: String(formData.get('email') || ''),
+        company: String(formData.get('company') || ''),
+        role: String(formData.get('role') || ''),
+        message: String(formData.get('message') || ''),
+        website: String(formData.get('website') || ''),
+      };
+
+      leadSubmitBtn.disabled = true;
+      leadSubmitBtn.textContent = 'Sending...';
+      leadStatusEl.hidden = true;
+
+      try {
+        const res = await fetch(`${resolveApiBase()}/api/lead`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          leadStatusEl.className = 'ra-lead-status err';
+          leadStatusEl.textContent =
+            data.message ||
+            'Unable to send right now. Please email ranjith191098@gmail.com directly.';
+          leadStatusEl.hidden = false;
+          return;
+        }
+
+        leadStatusEl.className = 'ra-lead-status ok';
+        leadStatusEl.textContent =
+          data.message || "Sent! Ranjith will follow up with you directly.";
+        leadStatusEl.hidden = false;
+        leadPanelEl.reset();
+        announceStatus('Your contact details were sent to Ranjith.');
+      } catch {
+        leadStatusEl.className = 'ra-lead-status err';
+        leadStatusEl.textContent =
+          'Network error. Please email ranjith191098@gmail.com or reach out on LinkedIn.';
+        leadStatusEl.hidden = false;
+      } finally {
+        leadSubmitBtn.disabled = false;
+        leadSubmitBtn.textContent = 'Send to Ranjith';
+      }
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
     if (!state.isOpen) return;
